@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مِيعاد ساعه | منظّم المقابلات</title>
+<meta name="description" content="أنشئ جداول لجان المقابلات وأعد تنظيمها بأقل قدر من التغيير.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <span class="brand-logo"><img src="assets/miaad-logo.jpeg" alt="شعار مِيعاد"></span>
+    <div class="brand-copy"><h1>مِيعاد ساعه</h1><span>منظّم المقابلات الذكي</span></div>
+  </div>
+  <p class="tag">اللجان، أوقات التوفر، والتعارضات — مع إعادة جدولة <em>بأقل قدر من التغيير</em> عند حدوث أي طارئ.</p>
+  <p class="privacy">🔒 تبقى ملفاتك على جهازك. تتم جميع العمليات داخل هذا المتصفح ولا يتم رفع أي بيانات.</p>
+</div></header>
+<main class="wrap">
+  <div id="engine" class="engine" role="status"><span class="dot"></span><span id="engine-msg">جارٍ تشغيل محرّك الجدولة…</span></div>
+  <section class="card" id="step-data">
+    <h2><span class="n">١</span> تحميل أوقات التوفر</h2>
+    <div class="grid2">
+      <label class="file">أوقات توفر المتقدمين (CSV)<input type="file" id="f-app" accept=".csv,text/csv"></label>
+      <label class="file">أوقات توفر أعضاء اللجنة (CSV)<input type="file" id="f-staff" accept=".csv,text/csv"></label>
+      <label class="file">حالات التعارض (CSV، اختياري)<input type="file" id="f-forb" accept=".csv,text/csv"></label>
+      <label>حالات التعارض، إدخال مباشر (اختياري)<input type="text" id="forb-inline" placeholder="مثال: أحمد:د. خالد، سارة:د. منى"></label>
+      <label>أسماء رؤساء اللجان (اختياري، مفصولة بفاصلة)<input type="text" id="lead-ids" placeholder="أو اخترهم من القائمة بعد التحميل"></label>
+    </div>
+    <div class="grid2 opts">
+      <label>تُحتسب إجابة «عند الحاجة» على أنها<select id="opt-ifneeded"><option value="unavailable" selected>غير متاح (فقط «نعم» تعني متاح)</option><option value="available">متاح</option></select></label>
+      <label>عند تكرار الاسم مرتين في الملف<select id="opt-dups"><option value="last" selected>استخدم الصف الأخير</option><option value="first">استخدم الصف الأول</option><option value="both">استخدم أوقات «نعم» المشتركة فقط</option></select></label>
+    </div>
+    <div class="row"><button id="btn-load" class="primary" disabled>تحميل الملفات</button><button id="btn-example" disabled>تجربة بيانات نموذجية</button><button id="btn-example-files" class="link" type="button" disabled>تنزيل ملفات CSV النموذجية</button><a class="help" href="#help">ما تنسيق الملفات؟</a></div>
+    <div id="load-msg"></div>
+  </section>
+  <section class="card" id="step-solve" hidden>
+    <h2><span class="n">٢</span> الإعدادات والجدول الأول</h2>
+    <div class="grid4">
+      <label>الحد الأدنى لحجم اللجنة<input type="number" id="p-min" value="2" min="1" max="10"></label>
+      <label>الحد الأقصى لحجم اللجنة<input type="number" id="p-max" value="2" min="1" max="10"></label>
+      <label>عدالة توزيع عبء العمل<select id="p-fair"><option value="balanced" selected>متوازن بين الرؤساء والأعضاء</option><option value="min_max">تحديد سقف للأكثر انشغالًا</option><option value="min_dev">توزيع متساوٍ قدر الإمكان</option><option value="none">تجاهل</option></select></label>
+      <label>الحد الزمني (ثانية)<input type="number" id="p-time" value="30" min="1" max="600"></label>
+    </div>
+    <div class="row"><label class="check"><input type="checkbox" id="p-par"> السماح بغرف مقابلات متزامنة عند الحاجة</label><label class="inline">حتى <input type="number" id="p-rooms" value="2" min="2" max="6" class="tiny"> غرف معًا</label></div>
+    <div class="row"><button id="btn-solve" class="primary">إنشاء الجدول الأولي</button></div>
+  </section>
+  <section id="results" hidden></section>
+  <section class="card" id="step-change" hidden>
+    <h2><span class="n">٣</span> هل طرأ تغيير؟ أعد الجدولة بأقل قدر من التعطيل</h2>
+    <div class="grid3"><label>نوع التغيير<select id="ch-type"></select></label><div id="ch-fields" class="fields"></div><div class="alignend"><button id="btn-stage">إضافة هذا التغيير</button></div></div>
+    <div id="staged"></div>
+    <div class="grid3 opts">
+      <label>استراتيجية الجدولة<select id="r-strat"><option value="local_repair" selected>إصلاح موضعي — أقل تغييرات</option><option value="change_penalty">مرونة أكبر في التغييرات</option><option value="variance_minimizing">توزيع أكثر عدالة</option><option value="slack_based">الحفاظ على أوقات احتياطية</option><option value="full">البدء من جديد</option></select></label>
+      <label>تثبيت المقابلات في أو قبل<select id="r-freeze"><option value="">— لا توجد مقابلات مثبتة —</option></select></label>
+      <div class="alignend"><button id="btn-resched" class="primary" disabled>إعادة الجدولة</button></div>
+    </div>
+    <div id="resched-fail"></div><p class="note">تحتفظ المقابلات المثبتة بوقتها ولجنتها، وتبقى محسوبة ضمن عبء عمل كل عضو.</p>
+  </section>
+  <section class="card prose" id="help">
+    <h2>تنسيق الملفات والقواعد</h2>
+    <ul>
+      <li><b>ملفات التوفر CSV:</b> الصف الأول للتواريخ، والثاني للأوقات، ثم صف لكل شخص. تعني <b>Yes</b> أن الشخص متاح، بينما تعني <i>No</i> والخلايا الفارغة أنه غير متاح.</li>
+      <li><b>رؤساء اللجان:</b> اخترهم من القائمة بعد التحميل أو اكتب أسماءهم. يجب أن تضم كل لجنة رئيسًا واحدًا على الأقل.</li>
+      <li><b>حالات التعارض:</b> استخدم عمودي <code>candidate_id,staff_id</code> أو أدخلها بصيغة <code>المتقدم:العضو</code>.</li>
+      <li><b>القواعد الأساسية:</b> مقابلة واحدة لكل متقدم، والالتزام بأوقات التوفر وحجم اللجنة، وعدم وجود عضو في غرفتين في الوقت نفسه.</li>
+      <li><b>الأهداف المرنة:</b> تقليل التغييرات عند إعادة الجدولة، ثم توزيع المقابلات بعدالة.</li>
+    </ul>
+    <p class="note">تتم الجدولة باستخدام HiGHS داخل المتصفح. مبني على مشروع جامعة إدنبرة لعام 2025 — <a href="https://github.com/stonneau/cdt-interview-scheduler">الشيفرة المصدرية</a>.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body></html>
