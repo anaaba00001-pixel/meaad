@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": "python3 web/build.py",
+  "outputDirectory": "site",
+  "installCommand": "echo 'No dependencies required'"
+}
