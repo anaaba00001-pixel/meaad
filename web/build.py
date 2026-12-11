@@ -34,6 +34,7 @@ def main():
 
     for name in ["index.html", "style.css", "app.js"]:
         shutil.copy(WEB / name, OUT / name)
+    shutil.copytree(WEB / "assets", OUT / "assets")
     worker = (WEB / "worker.js").read_text().replace("__BUNDLE_HASH__", digest)
     (OUT / "worker.js").write_text(worker)
     (OUT / ".nojekyll").write_text("")
